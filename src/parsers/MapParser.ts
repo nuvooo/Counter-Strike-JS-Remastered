@@ -386,15 +386,65 @@ export class MapParser {
       let offset3 = DataReader.readInteger(data, addr + 32);
       let offset4 = DataReader.readInteger(data, addr + 36);
 
+      let textureData: Uint8Array;
+
+      if (offset1 > 0) {
+        // Texture data is embedded in the BSP file
+        // Pixel data starts at addr + offset1, palette-indexed (8-bit)
+        textureData = MapParser.extractEmbeddedTexture(data, addr, width, height, offset1, offset4);
+      } else {
+        // Texture not embedded — needs to be loaded from WAD
+        // Use a placeholder for now, will be replaced by WAD loader
+        textureData = new Uint8Array(width * height * 4);
+        for (let p = 0; p < width * height; p++) {
+          textureData[p * 4] = 128;
+          textureData[p * 4 + 1] = 128;
+          textureData[p * 4 + 2] = 128;
+          textureData[p * 4 + 3] = 255;
+        }
+      }
+
       textureLumps[n++] = {
         name: name,
         width: width,
         height: height,
         offsets: [offset1, offset2, offset3, offset4],
-        data: new Uint8Array([0, 255, 0, 255])
+        data: textureData
       };
     }
     return textureLumps;
+  }
+
+  /**
+   * Extract embedded texture from BSP and convert from palette-indexed to RGBA.
+   * BSP v30 format: mip0 data (w*h bytes), mip1, mip2, mip3, then 2-byte palette count, then 256*3 RGB palette.
+   */
+  static extractEmbeddedTexture(data, addr, width, height, offset1, offset4): Uint8Array {
+    const pixelCount = width * height;
+    const pixelDataStart = addr + offset1;
+
+    // Palette is located after the last mipmap (mip3 = width/8 * height/8 bytes)
+    const mip3Size = (width >> 3) * (height >> 3);
+    const paletteOffset = addr + offset4 + mip3Size + 2; // +2 for palette count (uint16)
+
+    // Read the 256-color RGB palette
+    const palette = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256 * 3; i++) {
+      palette[i] = data[paletteOffset + i];
+    }
+
+    // Convert indexed pixels to RGBA
+    const rgba = new Uint8Array(pixelCount * 4);
+    for (let i = 0; i < pixelCount; i++) {
+      const colorIndex = data[pixelDataStart + i];
+      rgba[i * 4] = palette[colorIndex * 3];
+      rgba[i * 4 + 1] = palette[colorIndex * 3 + 1];
+      rgba[i * 4 + 2] = palette[colorIndex * 3 + 2];
+      // Handle transparency for textures starting with '{' (fence textures)
+      rgba[i * 4 + 3] = (colorIndex === 255 && data[addr] === 0x7B) ? 0 : 255;
+    }
+
+    return rgba;
   }
 
   static parseVertices(vertexHeader, data) {

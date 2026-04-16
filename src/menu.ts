@@ -2,6 +2,7 @@
  * Created by Vadym Yatsyuk on 25.02.18
  */
 import { Main } from './main';
+import { ThreeGame } from './engine/ThreeGame';
 
 export class Menu {
   static maps = [
@@ -43,9 +44,13 @@ export class Menu {
     return mapValue || Menu.getRandomMap();
   }
 
-  static startGame() {
-    let main = new Main();
-    main.start('de_dust2.bsp' || Menu.getMap());
+  static async startGame() {
+    const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+    const game = new ThreeGame(canvas);
+    const selectedMap = Menu.getMap();
+    console.log(`Starting map: ${selectedMap}`);
+    await game.loadMap(selectedMap);
+    game.start();
   }
 
   static joinGame() {

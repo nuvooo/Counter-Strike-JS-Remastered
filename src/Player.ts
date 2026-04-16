@@ -125,7 +125,7 @@ export class Player {
   }
 
   render() {
-    return this.weapon.render();
+    if (this.weapon) return this.weapon.render();
   }
 
   switchWeapon(weaponName) {
@@ -141,20 +141,20 @@ export class Player {
     MouseJS.on(
       'left',
       () => {
-        this.weapon.shoot();
+        if (this.weapon) this.weapon.shoot();
       },
       () => {
-        this.weapon.idle();
+        if (this.weapon) this.weapon.idle();
       }
     );
 
     MouseJS.on(
       'right',
       () => {
-        this.weapon.special();
+        if (this.weapon) this.weapon.special();
       },
       () => {
-        this.weapon.idle();
+        if (this.weapon) this.weapon.idle();
       }
     );
 
@@ -171,7 +171,7 @@ export class Player {
       },
       () => {
         if (!this.isBuyMenuShown) {
-          this.weapon.draw();
+          if (this.weapon) this.weapon.draw();
         }
       }
     );
@@ -189,7 +189,7 @@ export class Player {
       },
       () => {
         if (!this.isBuyMenuShown) {
-          this.weapon.draw();
+          if (this.weapon) this.weapon.draw();
         }
       }
     );
@@ -207,7 +207,7 @@ export class Player {
       },
       () => {
         if (!this.isBuyMenuShown) {
-          this.weapon.draw();
+          if (this.weapon) this.weapon.draw();
         }
       }
     );
@@ -225,7 +225,7 @@ export class Player {
       },
       () => {
         if (!this.isBuyMenuShown) {
-          this.weapon.draw();
+          if (this.weapon) this.weapon.draw();
         }
       }
     );
@@ -243,7 +243,7 @@ export class Player {
       },
       () => {
         if (!this.isBuyMenuShown) {
-          this.weapon.draw();
+          if (this.weapon) this.weapon.draw();
         }
       }
     );
@@ -293,14 +293,14 @@ export class Player {
         this.updateWeaponTypes(this.previousWeaponType);
       },
       (event, keys, combo) => {
-        this.weapon.draw();
+        if (this.weapon) this.weapon.draw();
       }
     );
 
     KeyboardJS.on(
       'r',
       (event, keys, combo) => {
-        this.weapon.reload();
+        if (this.weapon) this.weapon.reload();
       },
       (event, keys, combo) => { }
     );

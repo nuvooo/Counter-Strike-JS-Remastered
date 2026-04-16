@@ -13,7 +13,7 @@ export const config = {
   NEAR_CLIPPING: 0.1,
   FAR_CLIPPING: 10000.0,
   FIELD_OF_VIEW: 59.0, // In degrees
-  PLAYER_HEIGHT: 17,
+  PLAYER_HEIGHT: 64, // eye height in BSP units (standing)
   GRAVITY: 12,
   // How much the player can change his Z position without a jump.
   MAX_Z_CHANGE: 17,

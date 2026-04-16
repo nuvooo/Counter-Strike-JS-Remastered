@@ -180,31 +180,58 @@ export class Main {
       return;
     }
 
-    const coords: { [name: string]: number[] } = {
-      up: [0, 0],
-      rt: [0, 256],
-      dn: [0, 512],
-      ft: [256, 0],
-      lf: [256, 256],
-      bk: [256, 512]
-    };
-
     if (skyname === 'des') {
       skyname = 'Des';
     }
 
-    const sides = ['bk', 'dn', 'ft', 'lf', 'rt', 'up'].map(
-      a => `${skyname}${a}`
-    );
-
-    for (let side of sides) {
-      const data: any = await download(
-        `cstrike/gfx/env/${side}.tga`,
+    // Load sky TGA and replace BSP sky textures with it
+    // This way the sky renders as part of the normal map pipeline — no separate shader needed
+    try {
+      const data = await download<ArrayBuffer>(
+        `cstrike/gfx/env/${skyname}up.tga`,
         'arraybuffer',
         true
       );
+      if (!data) return;
 
-      TgaParser.parse(data);
+      // Parse TGA
+      const view = new DataView(data);
+      const idLength = view.getUint8(0);
+      const width = view.getUint16(12, true);
+      const height = view.getUint16(14, true);
+      const depth = view.getUint8(16);
+      const bytesPerPixel = depth / 8;
+      const raw = new Uint8Array(data, 18 + idLength);
+      const pixels = new Uint8Array(width * height * 4);
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const srcIdx = (y * width + x) * bytesPerPixel;
+          const dstIdx = ((height - 1 - y) * width + x) * 4;
+          pixels[dstIdx] = raw[srcIdx + 2];
+          pixels[dstIdx + 1] = raw[srcIdx + 1];
+          pixels[dstIdx + 2] = raw[srcIdx];
+          pixels[dstIdx + 3] = 255;
+        }
+      }
+
+      // Replace all BSP textures starting with "sky" with this texture
+      let replaced = 0;
+      for (const tex of GameInfo.map.mapData.textures) {
+        if (tex.name.toLowerCase().startsWith('sky')) {
+          tex.data = pixels;
+          tex.width = width;
+          tex.height = height;
+          replaced++;
+        }
+      }
+
+      if (replaced > 0) {
+        console.log(`Replaced ${replaced} sky textures with ${skyname}up.tga`);
+        GameInfo.map.mapRender.uploadTextures();
+      }
+    } catch (e) {
+      console.warn('Could not load sky texture:', e);
     }
   }
 

@@ -108,92 +108,98 @@ export class Weapon {
 
   // Download weapon information
   async loadWeaponInformation() {
-    const spriteName = this.weaponName === 'mp5' ? 'mp5navy' : this.weaponName;
+    try {
+      const spriteName = this.weaponName === 'mp5' ? 'mp5navy' : this.weaponName;
 
-    const txt = await download<string>(
-      `cstrike/sprites/weapon_${spriteName}.txt`,
-      'text'
-    );
-    console.log(txt);
+      const txt = await download<string>(
+        `cstrike/sprites/weapon_${spriteName}.txt`,
+        'text'
+      );
 
-    const lines = txt.split('\n');
-    // The last line is an empty string
-    let length = lines.length - 1;
+      const lines = txt.split('\n');
+      // The last line is an empty string
+      let length = lines.length - 1;
 
-    for (let i = 1; i < length; ++i) {
-      let tokens = lines[i].split(/ |\t/g).filter(str => str.length !== 0);
+      for (let i = 1; i < length; ++i) {
+        let tokens = lines[i].split(/ |\t/g).filter(str => str.length !== 0);
 
-      // Note: The 640 res sprites are stored last in the file,
-      // so if there exists a 640 res version of the sprite then
-      // that's the one that will end up in the sprite object
-      this.sprite[tokens[0]] = {
-        res: tokens[1],
-        file: tokens[2],
-        x: tokens[3],
-        y: tokens[4],
-        w: tokens[5],
-        h: tokens[6]
-      };
+        // Note: The 640 res sprites are stored last in the file,
+        // so if there exists a 640 res version of the sprite then
+        // that's the one that will end up in the sprite object
+        this.sprite[tokens[0]] = {
+          res: tokens[1],
+          file: tokens[2],
+          x: tokens[3],
+          y: tokens[4],
+          w: tokens[5],
+          h: tokens[6]
+        };
+      }
+
+      await this.renderHud();
+      await this.renderCrosshair();
+
+      // Download weapon model
+      const mdl = await download(
+        `cstrike/models/v_${this.weaponName}.mdl`,
+        'arraybuffer'
+      );
+      let weaponData = ModelParser.parse(this.gl, mdl);
+      this.renderer = new ModelRender(this.gl, weaponData);
+    } catch (e) {
+      console.warn(`Could not load weapon ${this.weaponName}:`, e);
     }
-
-    console.log('=============== sprite:');
-    console.log(this.sprite);
-
-    await this.renderHud();
-    await this.renderCrosshair();
-
-    // Download weapon model
-    const mdl = await download(
-      `cstrike/models/v_${this.weaponName}.mdl`,
-      'arraybuffer'
-    );
-    let weaponData = ModelParser.parse(this.gl, mdl);
-    this.renderer = new ModelRender(this.gl, weaponData);
   }
 
-  getSprite(fileName) {
-    return download(`cstrike/sprites/${fileName}.spr`, 'arraybuffer');
+  async getSprite(fileName) {
+    try {
+      return await download(`cstrike/sprites/${fileName}.spr`, 'arraybuffer');
+    } catch (e) {
+      console.warn(`Sprite not found: ${fileName}.spr`);
+      return null;
+    }
   }
 
   async renderHud() {
     if (this.sprite.weapon) {
       const weaponInfo = this.sprite.weapon;
-      // Dwonload weapon spritesheet
       const weapon = await this.getSprite(weaponInfo.file);
-
-      this.weapon = new Sprite(this.gl, weapon).subSprite(
-        weaponInfo.x,
-        weaponInfo.y,
-        weaponInfo.w,
-        weaponInfo.h
-      );
+      if (weapon) {
+        this.weapon = new Sprite(this.gl, weapon).subSprite(
+          weaponInfo.x,
+          weaponInfo.y,
+          weaponInfo.w,
+          weaponInfo.h
+        );
+      }
     }
 
     if (this.sprite.ammo) {
       const ammoInfo = this.sprite.ammo;
       const ammo = await this.getSprite(ammoInfo.file);
-
-      this.ammo = new Sprite(this.gl, ammo).subSprite(
-        ammoInfo.x,
-        ammoInfo.y,
-        ammoInfo.w,
-        ammoInfo.h
-      );
+      if (ammo) {
+        this.ammo = new Sprite(this.gl, ammo).subSprite(
+          ammoInfo.x,
+          ammoInfo.y,
+          ammoInfo.w,
+          ammoInfo.h
+        );
+      }
     }
   }
 
   async renderCrosshair() {
     if (this.sprite.crosshair) {
-      // Dwonload crosshair spritesheet
       const crosshairInfo = this.sprite.crosshair;
       const crosshair = await this.getSprite(crosshairInfo.file);
-
-      this.crosshair = new Sprite(this.gl, crosshair).subSprite(
-        crosshairInfo.x,
-        crosshairInfo.y,
-        crosshairInfo.w,
-        crosshairInfo.h
-      );
+      if (crosshair) {
+        this.crosshair = new Sprite(this.gl, crosshair).subSprite(
+          crosshairInfo.x,
+          crosshairInfo.y,
+          crosshairInfo.w,
+          crosshairInfo.h
+        );
+      }
     }
   }
 

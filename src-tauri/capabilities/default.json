@@ -1,0 +1,15 @@
+{
+  "identifier": "default",
+  "description": "Default capabilities for the app",
+  "windows": ["*"],
+  "permissions": [
+    "core:default",
+    "shell:allow-open",
+    "fs:default",
+    "dialog:default",
+    "dialog:allow-open",
+    "fs:allow-read-text-file",
+    "fs:allow-read-file",
+    "fs:allow-exists"
+  ]
+}

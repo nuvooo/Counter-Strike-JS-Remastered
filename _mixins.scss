@@ -1,3 +1,5 @@
+@use './colors' as *;
+
 @mixin border() {
   border-width: $modal-border-width;
   border-style: solid;

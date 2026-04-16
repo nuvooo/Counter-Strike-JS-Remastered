@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-cli/schema.json",
+  "productName": "Counter-Strike JS",
+  "version": "0.1.0",
+  "identifier": "com.counterstrike.js",
+  "build": {
+    "beforeDevCommand": "npm run start",
+    "devUrl": "http://localhost:9000",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "./"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Counter-Strike JS",
+        "width": 1280,
+        "height": 720,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "shell": {
+      "open": true
+    },
+    "fs": {
+      "requireLiteralLeadingDot": false
+    }
+  }
+}

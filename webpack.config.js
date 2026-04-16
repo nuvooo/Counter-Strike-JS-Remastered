@@ -21,7 +21,7 @@ var config = {
     },
     host: process.env.HOST || 'localhost',
     port: process.env.PORT || 9000,
-    open: true, // open page in browser
+    open: !process.env.TAURI_ENV_PLATFORM, // don't open browser when running in Tauri
   },
   module: {
     rules: [
@@ -39,13 +39,19 @@ var config = {
         use: [
           'style-loader', // creates style nodes from JS strings
           'css-loader', // translates CSS into CommonJS
-          'sass-loader', // compiles Sass to CSS, using Node Sass by default
+          {
+            loader: 'sass-loader',
+            options: { api: 'modern-compiler' }
+          }
         ],
       },
       {
         test: /\.tsx?$/,
         loader: 'ts-loader',
         exclude: /node_modules/,
+        options: {
+          transpileOnly: true,
+        },
       },
     ],
   },

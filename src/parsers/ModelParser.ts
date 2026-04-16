@@ -439,20 +439,22 @@ let uploadTextures = function(texture) {
     }
   }
 
-  gl.bindTexture(gl.TEXTURE_2D, texture.id);
-  gl.texImage2D(
-    gl.TEXTURE_2D,
-    0,
-    gl.RGBA,
-    width,
-    height,
-    0,
-    gl.RGBA,
-    gl.UNSIGNED_BYTE,
-    tex
-  );
-  gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  if (gl) {
+    gl.bindTexture(gl.TEXTURE_2D, texture.id);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      width,
+      height,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      tex
+    );
+    gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
 };
 
 let parseTextures = function(offset, num) {
@@ -466,7 +468,7 @@ let parseTextures = function(offset, num) {
     const width = DataReader.readInteger(data, i + 68);
     const height = DataReader.readInteger(data, i + 72);
     const index = DataReader.readInteger(data, i + 76);
-    const id = gl.createTexture();
+    const id = gl ? gl.createTexture() : null;
 
     const texture = {
       name: name,
